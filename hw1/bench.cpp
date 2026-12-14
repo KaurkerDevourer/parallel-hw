@@ -33,6 +33,39 @@ static void ParQsort(benchmark::State& state) {
     }
 }
 
+static void StdSortAlternating(benchmark::State& state) {
+    std::vector<uint32_t> v(2000);
+    for (auto _ : state) {
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = i % 2 + 1;
+
+        std::sort(v.begin(), v.end());
+        benchmark::DoNotOptimize(v.data());
+    }
+}
+
+static void SeqQsortAlternating(benchmark::State& state) {
+    std::vector<uint32_t> v(2000);
+    for (auto _ : state) {
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = i % 2 + 1;
+
+        seq_qsort(v);
+        benchmark::DoNotOptimize(v.data());
+    }
+}
+
+static void ParQsortAlternating(benchmark::State& state) {
+    std::vector<uint32_t> v(2000);
+    for (auto _ : state) {
+        for (size_t i = 0; i < v.size(); ++i)
+            v[i] = i % 2 + 1;
+
+        par_qsort(v);
+        benchmark::DoNotOptimize(v.data());
+    }
+}
+
 static std::vector<uint32_t> RandomInput() {
     std::vector<uint32_t> input(100000000);
     std::mt19937 data_rng(67);
@@ -84,6 +117,9 @@ static void ParQsortLarge(benchmark::State& state) {
 BENCHMARK(StdSort);
 BENCHMARK(SeqQsort);
 BENCHMARK(ParQsort);
+BENCHMARK(StdSortAlternating);
+BENCHMARK(SeqQsortAlternating);
+BENCHMARK(ParQsortAlternating);
 BENCHMARK(StdSortLarge)->Iterations(1)->Unit(benchmark::kMillisecond);
 BENCHMARK(SeqQsortLarge)->Iterations(1)->Unit(benchmark::kMillisecond);
 BENCHMARK(ParQsortLarge)->Iterations(1)->Unit(benchmark::kMillisecond);

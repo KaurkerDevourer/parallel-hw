@@ -81,3 +81,227 @@ TEST(ParSort, StressTest) {
         EXPECT_EQ(input, input2);
     }
 }
+
+TEST(SeqSort, SortLargeRandom) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    std::mt19937 rng(67);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = rng();
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeDistinct) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = i;
+    }
+    std::mt19937 rng(67);
+    std::shuffle(input.begin(), input.end(), rng);
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeSorted) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = i;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeReversed) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = N - i;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeEqual) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N, 1);
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeAlternating) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = i % 2 + 1;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeFewValues) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    std::mt19937 rng(67);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = rng() % 8;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortLargeMostlyEqual) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N, 1);
+    std::mt19937 rng(67);
+    for (size_t i = 0; i < N; i += 1000) {
+        input[i] = rng();
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    seq_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(SeqSort, SortSmallAndCutoffSizes) {
+    std::mt19937 rng(67);
+    for (size_t N : {0, 1, 2, 99, 100, 101}) {
+        std::vector<uint32_t> input(N);
+        for (size_t i = 0; i < N; i++) {
+            input[i] = rng() % 4;
+        }
+        std::vector<uint32_t> input2 = input;
+        std::sort(input2.begin(), input2.end());
+        seq_qsort(input);
+        EXPECT_EQ(input, input2);
+    }
+}
+
+TEST(ParSort, SortLargeRandom) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    std::mt19937 rng(67);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = rng();
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeDistinct) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = i;
+    }
+    std::mt19937 rng(67);
+    std::shuffle(input.begin(), input.end(), rng);
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeSorted) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = i;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeReversed) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = N - i;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeEqual) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N, 1);
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeAlternating) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = i % 2 + 1;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeFewValues) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N);
+    std::mt19937 rng(67);
+    for (size_t i = 0; i < N; i++) {
+        input[i] = rng() % 8;
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortLargeMostlyEqual) {
+    size_t N = 10000000;
+    std::vector<uint32_t> input(N, 1);
+    std::mt19937 rng(67);
+    for (size_t i = 0; i < N; i += 1000) {
+        input[i] = rng();
+    }
+    std::vector<uint32_t> input2 = input;
+    std::sort(input2.begin(), input2.end());
+    par_qsort(input);
+    EXPECT_EQ(input, input2);
+}
+
+TEST(ParSort, SortSmallAndCutoffSizes) {
+    std::mt19937 rng(67);
+    for (size_t N : {0, 1, 2, 99, 100, 101}) {
+        std::vector<uint32_t> input(N);
+        for (size_t i = 0; i < N; i++) {
+            input[i] = rng() % 4;
+        }
+        std::vector<uint32_t> input2 = input;
+        std::sort(input2.begin(), input2.end());
+        par_qsort(input);
+        EXPECT_EQ(input, input2);
+    }
+}
