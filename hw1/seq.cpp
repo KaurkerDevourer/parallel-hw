@@ -8,22 +8,20 @@ void seq_qsort(std::vector<uint32_t>& v, size_t l, size_t r) {
     if (sz <= 1) 
         return;
 
-    size_t pivot_idx = rng() % sz + l;
-    uint32_t pivot = v[pivot_idx];
-    std::swap(v[pivot_idx], v[l]);
+    const uint32_t pivot = v[l + rng() % sz];
 
-    size_t i = l, j = r;
-    while (i < j) {
-        while (i < j && v[i] < pivot) ++i;
-        while (i < j && v[j - 1] > pivot) --j;
-        if (i < j) {
-            std::swap(v[i], v[j - 1]);
-            ++i;
-            --j;
+    size_t i = l, j = l, k = r;
+    while (j < k) {
+        if (v[j] < pivot) {
+            std::swap(v[i++], v[j++]);
+        } else if (v[j] > pivot) {
+            std::swap(v[j], v[--k]);
+        } else {
+            ++j;
         }
     }
     seq_qsort(v, l, i);
-    seq_qsort(v, i, r);
+    seq_qsort(v, k, r);
 }
 
 void seq_qsort(std::vector<uint32_t>& v) {

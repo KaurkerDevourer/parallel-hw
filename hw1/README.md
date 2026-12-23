@@ -1,6 +1,6 @@
 # Что обновилось
 
-Починил `n^2`. Теперь спускаемся до 100, вместо 1 в parqsort.
+Починил `n^2`. Теперь спускаемся до 100, вместо 1 в parqsort. Теперь Alternating летает, так как равные значения выкидываем.
 Добавился бенчмарк на равные значения:
 
 ```
@@ -8,12 +8,10 @@ cmake --build build --target bench -j 4 && PARLAY_NUM_THREADS=4 ./build/bench --
 --------------------------------------------------------------
 Benchmark                    Time             CPU   Iterations
 --------------------------------------------------------------
-StdSortAlternating        6149 ns         6148 ns       112874
-SeqQsortAlternating      37228 ns        37156 ns        19091
-ParQsortAlternating      13979 ns        13676 ns        49381
+StdSortAlternating        6101 ns         6089 ns       112596
+SeqQsortAlternating       2461 ns         2461 ns       272867
+ParQsortAlternating       2686 ns         2685 ns       260751
 ```
-
-Видим, что не квадрат (хоть и seq в 6 раз медленнее std::sort).
 
 Добавил кучу тестов. И увеличил в них размер массивов. 
 
@@ -25,36 +23,35 @@ cmake --build build --target bench -j 4 && PARLAY_NUM_THREADS=4 ./build/bench --
 ----------------------------------------------------------------------------
 Benchmark                                  Time             CPU   Iterations
 ----------------------------------------------------------------------------
-StdSortLarge/iterations:1               2255 ms         2254 ms            1
-StdSortLarge/iterations:1               2224 ms         2224 ms            1
-StdSortLarge/iterations:1               2243 ms         2243 ms            1
-StdSortLarge/iterations:1               2246 ms         2244 ms            1
-StdSortLarge/iterations:1               2306 ms         2282 ms            1
-StdSortLarge/iterations:1_mean          2255 ms         2249 ms            5
-StdSortLarge/iterations:1_median        2246 ms         2244 ms            5
-StdSortLarge/iterations:1_stddev        30.5 ms         21.2 ms            5
-StdSortLarge/iterations:1_cv            1.35 %          0.94 %             5
+StdSortLarge/iterations:1               2234 ms         2234 ms            1
+StdSortLarge/iterations:1               2231 ms         2231 ms            1
+StdSortLarge/iterations:1               2240 ms         2234 ms            1
+StdSortLarge/iterations:1               2209 ms         2209 ms            1
+StdSortLarge/iterations:1               2208 ms         2208 ms            1
+StdSortLarge/iterations:1_mean          2225 ms         2223 ms            5
+StdSortLarge/iterations:1_median        2231 ms         2231 ms            5
+StdSortLarge/iterations:1_stddev        14.8 ms         13.6 ms            5
+StdSortLarge/iterations:1_cv            0.66 %          0.61 %             5
 
+SeqQsortLarge/iterations:1              9786 ms         9786 ms            1
+SeqQsortLarge/iterations:1              9850 ms         9849 ms            1
+SeqQsortLarge/iterations:1             10251 ms        10172 ms            1
+SeqQsortLarge/iterations:1              9997 ms         9985 ms            1
+SeqQsortLarge/iterations:1             10140 ms        10112 ms            1
+SeqQsortLarge/iterations:1_mean        10005 ms         9981 ms            5
+SeqQsortLarge/iterations:1_median       9997 ms         9985 ms            5
+SeqQsortLarge/iterations:1_stddev        194 ms          165 ms            5
+SeqQsortLarge/iterations:1_cv           1.94 %          1.66 %             5
 
-SeqQsortLarge/iterations:1              8876 ms         8860 ms            1
-SeqQsortLarge/iterations:1              8702 ms         8693 ms            1
-SeqQsortLarge/iterations:1              8743 ms         8730 ms            1
-SeqQsortLarge/iterations:1              8850 ms         8838 ms            1
-SeqQsortLarge/iterations:1              8765 ms         8756 ms            1
-SeqQsortLarge/iterations:1_mean         8787 ms         8776 ms            5
-SeqQsortLarge/iterations:1_median       8765 ms         8756 ms            5
-SeqQsortLarge/iterations:1_stddev       73.4 ms         71.5 ms            5
-SeqQsortLarge/iterations:1_cv           0.84 %          0.81 %             5
-ParQsortLarge/iterations:1              2541 ms         2535 ms            1
-ParQsortLarge/iterations:1              2483 ms         2479 ms            1
-ParQsortLarge/iterations:1              2434 ms         2432 ms            1
-ParQsortLarge/iterations:1              2412 ms         2405 ms            1
-ParQsortLarge/iterations:1              2461 ms         2457 ms            1
-ParQsortLarge/iterations:1_mean         2466 ms         2462 ms            5
-ParQsortLarge/iterations:1_median       2461 ms         2457 ms            5
-ParQsortLarge/iterations:1_stddev       49.6 ms         49.5 ms            5
-ParQsortLarge/iterations:1_cv           2.01 %          2.01 %             5
-
+ParQsortLarge/iterations:1              2946 ms         2902 ms            1
+ParQsortLarge/iterations:1              2782 ms         2777 ms            1
+ParQsortLarge/iterations:1              2948 ms         2931 ms            1
+ParQsortLarge/iterations:1              2729 ms         2721 ms            1
+ParQsortLarge/iterations:1              2939 ms         2932 ms            1
+ParQsortLarge/iterations:1_mean         2869 ms         2853 ms            5
+ParQsortLarge/iterations:1_median       2939 ms         2902 ms            5
+ParQsortLarge/iterations:1_stddev        105 ms         97.4 ms            5
+ParQsortLarge/iterations:1_cv           3.68 %          3.41 %             5
 ```
 
 Если в parlay_num_threads ставить 8 то получим
@@ -63,33 +60,35 @@ ParQsortLarge/iterations:1_cv           2.01 %          2.01 %             5
 ----------------------------------------------------------------------------
 Benchmark                                  Time             CPU   Iterations
 ----------------------------------------------------------------------------
-StdSortLarge/iterations:1               2257 ms         2257 ms            1
-StdSortLarge/iterations:1               2294 ms         2289 ms            1
-StdSortLarge/iterations:1               2261 ms         2249 ms            1
-StdSortLarge/iterations:1               2253 ms         2253 ms            1
-StdSortLarge/iterations:1               2268 ms         2266 ms            1
-StdSortLarge/iterations:1_mean          2267 ms         2263 ms            5
-StdSortLarge/iterations:1_median        2261 ms         2257 ms            5
-StdSortLarge/iterations:1_stddev        16.1 ms         16.1 ms            5
-StdSortLarge/iterations:1_cv            0.71 %          0.71 %             5
-SeqQsortLarge/iterations:1              8911 ms         8898 ms            1
-SeqQsortLarge/iterations:1              8858 ms         8846 ms            1
-SeqQsortLarge/iterations:1              8828 ms         8810 ms            1
-SeqQsortLarge/iterations:1              8826 ms         8816 ms            1
-SeqQsortLarge/iterations:1              8763 ms         8753 ms            1
-SeqQsortLarge/iterations:1_mean         8837 ms         8825 ms            5
-SeqQsortLarge/iterations:1_median       8828 ms         8816 ms            5
-SeqQsortLarge/iterations:1_stddev       54.1 ms         53.2 ms            5
-SeqQsortLarge/iterations:1_cv           0.61 %          0.60 %             5
-ParQsortLarge/iterations:1              1457 ms         1448 ms            1
-ParQsortLarge/iterations:1              1516 ms         1511 ms            1
-ParQsortLarge/iterations:1              2242 ms         2224 ms            1
-ParQsortLarge/iterations:1              1516 ms         1490 ms            1
-ParQsortLarge/iterations:1              1505 ms         1451 ms            1
-ParQsortLarge/iterations:1_mean         1647 ms         1625 ms            5
-ParQsortLarge/iterations:1_median       1516 ms         1490 ms            5
-ParQsortLarge/iterations:1_stddev        334 ms          336 ms            5
-ParQsortLarge/iterations:1_cv          20.25 %         20.70 %             5
+StdSortLarge/iterations:1               2339 ms         2332 ms            1
+StdSortLarge/iterations:1               2230 ms         2229 ms            1
+StdSortLarge/iterations:1               2281 ms         2256 ms            1
+StdSortLarge/iterations:1               2343 ms         2282 ms            1
+StdSortLarge/iterations:1               2289 ms         2286 ms            1
+StdSortLarge/iterations:1_mean          2296 ms         2277 ms            5
+StdSortLarge/iterations:1_median        2289 ms         2282 ms            5
+StdSortLarge/iterations:1_stddev        46.8 ms         38.3 ms            5
+StdSortLarge/iterations:1_cv            2.04 %          1.68 %             5
+
+SeqQsortLarge/iterations:1             10114 ms        10087 ms            1
+SeqQsortLarge/iterations:1             10223 ms        10198 ms            1
+SeqQsortLarge/iterations:1              9984 ms         9971 ms            1
+SeqQsortLarge/iterations:1             10051 ms        10026 ms            1
+SeqQsortLarge/iterations:1             10053 ms        10043 ms            1
+SeqQsortLarge/iterations:1_mean        10085 ms        10065 ms            5
+SeqQsortLarge/iterations:1_median      10053 ms        10043 ms            5
+SeqQsortLarge/iterations:1_stddev       89.7 ms         84.9 ms            5
+SeqQsortLarge/iterations:1_cv           0.89 %          0.84 %             5
+
+ParQsortLarge/iterations:1              1705 ms         1689 ms            1
+ParQsortLarge/iterations:1              1700 ms         1671 ms            1
+ParQsortLarge/iterations:1              1644 ms         1637 ms            1
+ParQsortLarge/iterations:1              1821 ms         1696 ms            1
+ParQsortLarge/iterations:1              1825 ms         1801 ms            1
+ParQsortLarge/iterations:1_mean         1739 ms         1699 ms            5
+ParQsortLarge/iterations:1_median       1705 ms         1689 ms            5
+ParQsortLarge/iterations:1_stddev       80.4 ms         61.7 ms            5
+ParQsortLarge/iterations:1_cv           4.62 %          3.63 %             5
 ```
 
 Если же делать в 2 parlay потока то получаем 
@@ -98,33 +97,35 @@ ParQsortLarge/iterations:1_cv          20.25 %         20.70 %             5
 ----------------------------------------------------------------------------
 Benchmark                                  Time             CPU   Iterations
 ----------------------------------------------------------------------------
-StdSortLarge/iterations:1               2277 ms         2265 ms            1
-StdSortLarge/iterations:1               2254 ms         2253 ms            1
-StdSortLarge/iterations:1               2261 ms         2254 ms            1
-StdSortLarge/iterations:1               2241 ms         2240 ms            1
-StdSortLarge/iterations:1               2233 ms         2233 ms            1
-StdSortLarge/iterations:1_mean          2253 ms         2249 ms            5
-StdSortLarge/iterations:1_median        2254 ms         2253 ms            5
-StdSortLarge/iterations:1_stddev        17.2 ms         12.5 ms            5
-StdSortLarge/iterations:1_cv            0.76 %          0.56 %             5
-SeqQsortLarge/iterations:1              8861 ms         8851 ms            1
-SeqQsortLarge/iterations:1              8919 ms         8905 ms            1
-SeqQsortLarge/iterations:1              8692 ms         8684 ms            1
-SeqQsortLarge/iterations:1              8849 ms         8803 ms            1
-SeqQsortLarge/iterations:1              8795 ms         8783 ms            1
-SeqQsortLarge/iterations:1_mean         8823 ms         8805 ms            5
-SeqQsortLarge/iterations:1_median       8849 ms         8803 ms            5
-SeqQsortLarge/iterations:1_stddev       85.4 ms         82.7 ms            5
-SeqQsortLarge/iterations:1_cv           0.97 %          0.94 %             5
-ParQsortLarge/iterations:1              7044 ms         7038 ms            1
-ParQsortLarge/iterations:1              4615 ms         4611 ms            1
-ParQsortLarge/iterations:1              4708 ms         4683 ms            1
-ParQsortLarge/iterations:1              4733 ms         4725 ms            1
-ParQsortLarge/iterations:1              4580 ms         4579 ms            1
-ParQsortLarge/iterations:1_mean         5136 ms         5127 ms            5
-ParQsortLarge/iterations:1_median       4708 ms         4683 ms            5
-ParQsortLarge/iterations:1_stddev       1069 ms         1070 ms            5
-ParQsortLarge/iterations:1_cv          20.81 %         20.86 %             5
+StdSortLarge/iterations:1               2330 ms         2297 ms            1
+StdSortLarge/iterations:1               2335 ms         2320 ms            1
+StdSortLarge/iterations:1               2280 ms         2275 ms            1
+StdSortLarge/iterations:1               2249 ms         2247 ms            1
+StdSortLarge/iterations:1               2273 ms         2271 ms            1
+StdSortLarge/iterations:1_mean          2293 ms         2282 ms            5
+StdSortLarge/iterations:1_median        2280 ms         2275 ms            5
+StdSortLarge/iterations:1_stddev        37.8 ms         27.9 ms            5
+StdSortLarge/iterations:1_cv            1.65 %          1.22 %             5
+
+SeqQsortLarge/iterations:1             10114 ms        10099 ms            1
+SeqQsortLarge/iterations:1             10247 ms        10232 ms            1
+SeqQsortLarge/iterations:1             10054 ms        10038 ms            1
+SeqQsortLarge/iterations:1             10088 ms        10008 ms            1
+SeqQsortLarge/iterations:1              9888 ms         9885 ms            1
+SeqQsortLarge/iterations:1_mean        10078 ms        10052 ms            5
+SeqQsortLarge/iterations:1_median      10088 ms        10038 ms            5
+SeqQsortLarge/iterations:1_stddev        129 ms          127 ms            5
+SeqQsortLarge/iterations:1_cv           1.28 %          1.26 %             5
+
+ParQsortLarge/iterations:1              7748 ms         7732 ms            1
+ParQsortLarge/iterations:1              5152 ms         5138 ms            1
+ParQsortLarge/iterations:1              5154 ms         5074 ms            1
+ParQsortLarge/iterations:1              5203 ms         5199 ms            1
+ParQsortLarge/iterations:1              5172 ms         5160 ms            1
+ParQsortLarge/iterations:1_mean         5686 ms         5660 ms            5
+ParQsortLarge/iterations:1_median       5172 ms         5160 ms            5
+ParQsortLarge/iterations:1_stddev       1153 ms         1159 ms            5
+ParQsortLarge/iterations:1_cv          20.27 %         20.47 %             5
 ```
 
 То есть результаты сходятся. Может тут какая-то мелочь и прячется, но глобально говоря разницы по глубине между 1 и 100 нет никакой (учитывая что мы начали обрабатывать сильно медленнее из-за одинаковых pivot). Да её и не должно быть, учитывая что исполняемся мы всего на единицах потоках. fork-join очень дешевый, а дорогое мы никак и не ускорили. Ну и идти до 1 по рекурсии красиво и теоретически, и на практике (а то все сортировки начинают обрезать и бяку делать, std::sort вообще начиная с 7 за const сравнений сортирует).
@@ -184,44 +185,7 @@ ParQsortLarge/iterations:1       2342 ms         2338 ms            1
 cmake --build build --target bench -j 4 && PARLAY_NUM_THREADS=4 ./build/bench --benchmark_filter=Large --benchmark_repetitions=5
 ```
 
-Тут уже будет 5 итераций.
-
-```
-----------------------------------------------------------------------------
-Benchmark                                  Time             CPU   Iterations
-----------------------------------------------------------------------------
-StdSortLarge/iterations:1               2267 ms         2266 ms            1
-StdSortLarge/iterations:1               2241 ms         2240 ms            1
-StdSortLarge/iterations:1               2228 ms         2227 ms            1
-StdSortLarge/iterations:1               2230 ms         2229 ms            1
-StdSortLarge/iterations:1               2269 ms         2256 ms            1
-StdSortLarge/iterations:1_mean          2247 ms         2244 ms            5
-StdSortLarge/iterations:1_median        2241 ms         2240 ms            5
-StdSortLarge/iterations:1_stddev        19.9 ms         16.8 ms            5
-StdSortLarge/iterations:1_cv            0.88 %          0.75 %             5
-
-SeqQsortLarge/iterations:1              7866 ms         7865 ms            1
-SeqQsortLarge/iterations:1              7770 ms         7768 ms            1
-SeqQsortLarge/iterations:1              8008 ms         7988 ms            1
-SeqQsortLarge/iterations:1              7920 ms         7892 ms            1
-SeqQsortLarge/iterations:1              8039 ms         8011 ms            1
-SeqQsortLarge/iterations:1_mean         7921 ms         7905 ms            5
-SeqQsortLarge/iterations:1_median       7920 ms         7892 ms            5
-SeqQsortLarge/iterations:1_stddev        109 ms         98.1 ms            5
-SeqQsortLarge/iterations:1_cv           1.37 %          1.24 %             5
-
-ParQsortLarge/iterations:1              2513 ms         2508 ms            1
-ParQsortLarge/iterations:1              2481 ms         2464 ms            1
-ParQsortLarge/iterations:1              2357 ms         2346 ms            1
-ParQsortLarge/iterations:1              2421 ms         2413 ms            1
-ParQsortLarge/iterations:1              2445 ms         2441 ms            1
-ParQsortLarge/iterations:1_mean         2443 ms         2435 ms            5
-ParQsortLarge/iterations:1_median       2445 ms         2441 ms            5
-ParQsortLarge/iterations:1_stddev       59.8 ms         60.4 ms            5
-ParQsortLarge/iterations:1_cv           2.45 %          2.48 %             5
-```
-
-Победа!
+Результаты есть выше. Победа!
 
 # P.S.
 
